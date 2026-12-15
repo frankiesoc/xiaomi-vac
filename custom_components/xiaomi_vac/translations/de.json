@@ -110,9 +110,6 @@
       "sensor_life": {
         "name": "Sensorreinigung"
       },
-      "station_work_raw": {
-        "name": "Station: Arbeitsstatus (Rohwert)"
-      },
       "clear_tank": {
         "name": "Station: Frischwassertank",
         "state": {
@@ -126,6 +123,14 @@
         "state": {
           "ok": "OK",
           "full_or_missing": "Voll oder fehlt",
+          "unknown": "Unbekannt"
+        }
+      },
+      "station_work": {
+        "name": "Station: Arbeitsstatus",
+        "state": {
+          "idle": "Bereit",
+          "working": "Arbeitet",
           "unknown": "Unbekannt"
         }
       }

@@ -138,7 +138,7 @@ def test_roidmi_v66_dock_tank_sensors_map_state(monkeypatch):
     profile = _roidmi_v66_profile(monkeypatch)
     by_key = {d.key: d for d in sensor.build_sensors(profile)}
 
-    assert {"clear_tank", "sewage_tank", "station_work_raw"} <= set(by_key)
+    assert {"clear_tank", "sewage_tank", "station_work"} <= set(by_key)
     clear = by_key["clear_tank"]
     sewage = by_key["sewage_tank"]
     assert set(clear.options) == {"ok", "empty_or_missing", "unknown"}
@@ -153,3 +153,18 @@ def test_roidmi_v66_dock_tank_sensors_map_state(monkeypatch):
     assert clear.value_fn(status("2")) == "unknown"
     assert clear.value_fn(status(None)) is None
     assert clear.attrs_fn(status("2")) == {"raw_value": "2"}
+
+
+def test_roidmi_v66_station_work_status_names_known_values(monkeypatch):
+    from types import SimpleNamespace
+
+    sensor = load_sensor_module(monkeypatch)
+    work = {d.key: d for d in sensor.build_sensors(_roidmi_v66_profile(monkeypatch))}[
+        "station_work"
+    ]
+
+    assert set(work.options) == {"idle", "working", "unknown"}
+    assert work.value_fn(SimpleNamespace(station_work_raw="0")) == "idle"
+    assert work.value_fn(SimpleNamespace(station_work_raw="2")) == "working"
+    assert work.value_fn(SimpleNamespace(station_work_raw="5")) == "unknown"
+    assert work.attrs_fn(SimpleNamespace(station_work_raw="5")) == {"raw_value": "5"}

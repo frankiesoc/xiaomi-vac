@@ -267,9 +267,6 @@
       "sensor_life": {
         "name": "Sensor cleaning"
       },
-      "station_work_raw": {
-        "name": "Station: work status (raw)"
-      },
       "clear_tank": {
         "name": "Station: clean water tank",
         "state": {
@@ -283,6 +280,14 @@
         "state": {
           "ok": "OK",
           "full_or_missing": "Full or missing",
+          "unknown": "Unknown"
+        }
+      },
+      "station_work": {
+        "name": "Station: work status",
+        "state": {
+          "idle": "Idle",
+          "working": "Working",
           "unknown": "Unknown"
         }
       }

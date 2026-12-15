@@ -30,15 +30,20 @@ PARALLEL_UPDATES = 0
 # removed and also when the dirty tank is full (the dock cannot tell which).
 CLEAR_TANK_STATES = {"1": "ok", "0": "empty_or_missing"}
 SEWAGE_TANK_STATES = {"1": "ok", "0": "full_or_missing"}
+# Dock work-status: 0 at rest, 2 while it services the robot (seen while
+# washing the mop after a clean; it dropped back to 0 when the clean tank ran
+# dry). Other values are kept as "unknown" with the raw value attached.
+STATION_WORK_STATES = {"0": "idle", "2": "working"}
 
 
-def _tank_state(states: dict[str, str]) -> Callable[[str | None], str | None]:
-    """Return a mapper from a raw dock tank status to a named state."""
+def _state_mapper(states: dict[str, str]) -> Callable[[str | None], str | None]:
+    """Return a mapper from a raw dock status value to a named state."""
     return lambda raw: None if raw is None else states.get(raw, "unknown")
 
 
-_clear_tank_state = _tank_state(CLEAR_TANK_STATES)
-_sewage_tank_state = _tank_state(SEWAGE_TANK_STATES)
+_clear_tank_state = _state_mapper(CLEAR_TANK_STATES)
+_sewage_tank_state = _state_mapper(SEWAGE_TANK_STATES)
+_station_work_state = _state_mapper(STATION_WORK_STATES)
 
 
 DOOR_STATES = {0: "none", 1: "dust_box", 2: "water_box", 3: "two_in_one"}
@@ -182,7 +187,7 @@ _ALL_SENSORS: tuple[XiaomiSensorDescription, ...] = (
         key="clear_tank", translation_key="clear_tank", icon="mdi:water",
         device_class=SensorDeviceClass.ENUM,
         options=[*CLEAR_TANK_STATES.values(), "unknown"],
-        value_fn=lambda s: _clear_tank_state(s.clear_tank_raw),
+        value_fn=lambda s: _clear_state_mapper(s.clear_tank_raw),
         attrs_fn=lambda s: {"raw_value": s.clear_tank_raw},
         supported_fn=lambda p: p.base_station is not None and p.base_station.clear_tank_raw is not None,
     ),
@@ -190,13 +195,16 @@ _ALL_SENSORS: tuple[XiaomiSensorDescription, ...] = (
         key="sewage_tank", translation_key="sewage_tank", icon="mdi:water-opacity",
         device_class=SensorDeviceClass.ENUM,
         options=[*SEWAGE_TANK_STATES.values(), "unknown"],
-        value_fn=lambda s: _sewage_tank_state(s.sewage_tank_raw),
+        value_fn=lambda s: _sewage_state_mapper(s.sewage_tank_raw),
         attrs_fn=lambda s: {"raw_value": s.sewage_tank_raw},
         supported_fn=lambda p: p.base_station is not None and p.base_station.sewage_tank_raw is not None,
     ),
     XiaomiSensorDescription(
-        key="station_work_raw", translation_key="station_work_raw", icon="mdi:home-import-outline",
-        entity_category=EntityCategory.DIAGNOSTIC, value_fn=lambda s: s.station_work_raw,
+        key="station_work", translation_key="station_work", icon="mdi:home-import-outline",
+        device_class=SensorDeviceClass.ENUM,
+        options=[*STATION_WORK_STATES.values(), "unknown"],
+        value_fn=lambda s: _station_work_state(s.station_work_raw),
+        attrs_fn=lambda s: {"raw_value": s.station_work_raw},
         supported_fn=lambda p: p.base_station is not None and p.base_station.station_work_raw is not None,
     ),
 )
