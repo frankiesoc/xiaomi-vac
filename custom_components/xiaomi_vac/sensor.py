@@ -25,6 +25,19 @@ from .spec.types import ModelProfile, consumable_life_props
 # Read-only platform fed by the coordinator; no device writes to serialise.
 PARALLEL_UPDATES = 0
 
+# Roidmi dock tank presence (basestation clear/sewage-tank-status), confirmed
+# on a roidmi.vacuum.v66: 1 while the tank is seated, 0 once it is removed.
+TANK_PRESENCE = {"1": "installed", "0": "missing"}
+TANK_PRESENCE_OPTIONS = ("installed", "missing", "unknown")
+
+
+def _tank_presence(raw: str | None) -> str | None:
+    """Map a raw dock tank status to installed / missing / unknown."""
+    if raw is None:
+        return None
+    return TANK_PRESENCE.get(raw, "unknown")
+
+
 DOOR_STATES = {0: "none", 1: "dust_box", 2: "water_box", 3: "two_in_one"}
 
 
@@ -34,6 +47,8 @@ class XiaomiSensorDescription(SensorEntityDescription):
     # Returns True when the profile actually exposes this sensor's data source.
     # None means always include (no capability gate).
     supported_fn: Callable[[ModelProfile], bool] | None = None
+    # Optional extra state attributes (e.g. the raw device value).
+    attrs_fn: Callable[[VacuumStatus], dict] | None = None
 
 
 def _has_consumable(attr: str) -> Callable[[ModelProfile], bool]:
@@ -161,13 +176,17 @@ _ALL_SENSORS: tuple[XiaomiSensorDescription, ...] = (
         supported_fn=lambda p: p.base_station is not None and p.base_station.water_tank_status is not None,
     ),
     XiaomiSensorDescription(
-        key="clear_tank_raw", translation_key="clear_tank_raw", icon="mdi:water",
-        entity_category=EntityCategory.DIAGNOSTIC, value_fn=lambda s: s.clear_tank_raw,
+        key="clear_tank", translation_key="clear_tank", icon="mdi:water",
+        device_class=SensorDeviceClass.ENUM, options=list(TANK_PRESENCE_OPTIONS),
+        value_fn=lambda s: _tank_presence(s.clear_tank_raw),
+        attrs_fn=lambda s: {"raw_value": s.clear_tank_raw},
         supported_fn=lambda p: p.base_station is not None and p.base_station.clear_tank_raw is not None,
     ),
     XiaomiSensorDescription(
-        key="sewage_tank_raw", translation_key="sewage_tank_raw", icon="mdi:water-opacity",
-        entity_category=EntityCategory.DIAGNOSTIC, value_fn=lambda s: s.sewage_tank_raw,
+        key="sewage_tank", translation_key="sewage_tank", icon="mdi:water-opacity",
+        device_class=SensorDeviceClass.ENUM, options=list(TANK_PRESENCE_OPTIONS),
+        value_fn=lambda s: _tank_presence(s.sewage_tank_raw),
+        attrs_fn=lambda s: {"raw_value": s.sewage_tank_raw},
         supported_fn=lambda p: p.base_station is not None and p.base_station.sewage_tank_raw is not None,
     ),
     XiaomiSensorDescription(
@@ -212,3 +231,10 @@ class XiaomiVacuumSensor(CoordinatorEntity[XiaomiVacuumCoordinator], SensorEntit
     @property
     def native_value(self) -> int | str | None:
         return self.entity_description.value_fn(self.coordinator.data)
+
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        attrs_fn = self.entity_description.attrs_fn
+        if attrs_fn is None or self.coordinator.data is None:
+            return None
+        return attrs_fn(self.coordinator.data)

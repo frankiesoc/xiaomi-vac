@@ -267,14 +267,24 @@
       "sensor_life": {
         "name": "Sensor cleaning"
       },
-      "clear_tank_raw": {
-        "name": "Station: clean water tank (raw)"
-      },
-      "sewage_tank_raw": {
-        "name": "Station: dirty water tank (raw)"
-      },
       "station_work_raw": {
         "name": "Station: work status (raw)"
+      },
+      "clear_tank": {
+        "name": "Station: clean water tank",
+        "state": {
+          "installed": "Installed",
+          "missing": "Missing",
+          "unknown": "Unknown"
+        }
+      },
+      "sewage_tank": {
+        "name": "Station: dirty water tank",
+        "state": {
+          "installed": "Installed",
+          "missing": "Missing",
+          "unknown": "Unknown"
+        }
       }
     },
     "select": {

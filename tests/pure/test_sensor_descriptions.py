@@ -119,3 +119,35 @@ def test_build_sensors_ov31gl_has_base_station_telemetry(monkeypatch):
         "sewage_tank_status",
         "water_tank_status",
     } <= keys
+
+
+def _roidmi_v66_profile(monkeypatch):
+    """Return the real ROIDMI_V66 ModelProfile (no HA needed)."""
+    import importlib
+
+    _ijai_v17_profile(monkeypatch)
+    profiles_mod = importlib.import_module("xiaomi_vac.spec.profiles.roidmi")
+    return profiles_mod.ROIDMI_V66
+
+
+def test_roidmi_v66_dock_tank_sensors_map_presence(monkeypatch):
+    """1 = tank seated, 0 = tank removed (confirmed on a roidmi.vacuum.v66)."""
+    from types import SimpleNamespace
+
+    sensor = load_sensor_module(monkeypatch)
+    profile = _roidmi_v66_profile(monkeypatch)
+    by_key = {d.key: d for d in sensor.build_sensors(profile)}
+
+    assert {"clear_tank", "sewage_tank", "station_work_raw"} <= set(by_key)
+    clear = by_key["clear_tank"]
+    sewage = by_key["sewage_tank"]
+    assert set(clear.options) == {"installed", "missing", "unknown"}
+
+    def status(raw):
+        return SimpleNamespace(clear_tank_raw=raw, sewage_tank_raw=raw)
+
+    assert clear.value_fn(status("1")) == "installed"
+    assert sewage.value_fn(status("0")) == "missing"
+    assert clear.value_fn(status("2")) == "unknown"
+    assert clear.value_fn(status(None)) is None
+    assert clear.attrs_fn(status("2")) == {"raw_value": "2"}
