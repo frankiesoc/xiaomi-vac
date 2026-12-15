@@ -25,17 +25,20 @@ from .spec.types import ModelProfile, consumable_life_props
 # Read-only platform fed by the coordinator; no device writes to serialise.
 PARALLEL_UPDATES = 0
 
-# Roidmi dock tank presence (basestation clear/sewage-tank-status), confirmed
-# on a roidmi.vacuum.v66: 1 while the tank is seated, 0 once it is removed.
-TANK_PRESENCE = {"1": "installed", "0": "missing"}
-TANK_PRESENCE_OPTIONS = ("installed", "missing", "unknown")
+# Roidmi dock tank state (basestation clear/sewage-tank-status), checked on a
+# roidmi.vacuum.v66: 1 while the tank is seated and fine; 0 when it is
+# removed and also when the dirty tank is full (the dock cannot tell which).
+CLEAR_TANK_STATES = {"1": "ok", "0": "empty_or_missing"}
+SEWAGE_TANK_STATES = {"1": "ok", "0": "full_or_missing"}
 
 
-def _tank_presence(raw: str | None) -> str | None:
-    """Map a raw dock tank status to installed / missing / unknown."""
-    if raw is None:
-        return None
-    return TANK_PRESENCE.get(raw, "unknown")
+def _tank_state(states: dict[str, str]) -> Callable[[str | None], str | None]:
+    """Return a mapper from a raw dock tank status to a named state."""
+    return lambda raw: None if raw is None else states.get(raw, "unknown")
+
+
+_clear_tank_state = _tank_state(CLEAR_TANK_STATES)
+_sewage_tank_state = _tank_state(SEWAGE_TANK_STATES)
 
 
 DOOR_STATES = {0: "none", 1: "dust_box", 2: "water_box", 3: "two_in_one"}
@@ -177,15 +180,17 @@ _ALL_SENSORS: tuple[XiaomiSensorDescription, ...] = (
     ),
     XiaomiSensorDescription(
         key="clear_tank", translation_key="clear_tank", icon="mdi:water",
-        device_class=SensorDeviceClass.ENUM, options=list(TANK_PRESENCE_OPTIONS),
-        value_fn=lambda s: _tank_presence(s.clear_tank_raw),
+        device_class=SensorDeviceClass.ENUM,
+        options=[*CLEAR_TANK_STATES.values(), "unknown"],
+        value_fn=lambda s: _clear_tank_state(s.clear_tank_raw),
         attrs_fn=lambda s: {"raw_value": s.clear_tank_raw},
         supported_fn=lambda p: p.base_station is not None and p.base_station.clear_tank_raw is not None,
     ),
     XiaomiSensorDescription(
         key="sewage_tank", translation_key="sewage_tank", icon="mdi:water-opacity",
-        device_class=SensorDeviceClass.ENUM, options=list(TANK_PRESENCE_OPTIONS),
-        value_fn=lambda s: _tank_presence(s.sewage_tank_raw),
+        device_class=SensorDeviceClass.ENUM,
+        options=[*SEWAGE_TANK_STATES.values(), "unknown"],
+        value_fn=lambda s: _sewage_tank_state(s.sewage_tank_raw),
         attrs_fn=lambda s: {"raw_value": s.sewage_tank_raw},
         supported_fn=lambda p: p.base_station is not None and p.base_station.sewage_tank_raw is not None,
     ),

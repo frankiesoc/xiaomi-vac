@@ -116,16 +116,16 @@
       "clear_tank": {
         "name": "Station: Frischwassertank",
         "state": {
-          "installed": "Eingesetzt",
-          "missing": "Fehlt",
+          "ok": "OK",
+          "empty_or_missing": "Leer oder fehlt",
           "unknown": "Unbekannt"
         }
       },
       "sewage_tank": {
         "name": "Station: Schmutzwassertank",
         "state": {
-          "installed": "Eingesetzt",
-          "missing": "Fehlt",
+          "ok": "OK",
+          "full_or_missing": "Voll oder fehlt",
           "unknown": "Unbekannt"
         }
       }

@@ -273,16 +273,16 @@
       "clear_tank": {
         "name": "Station: clean water tank",
         "state": {
-          "installed": "Installed",
-          "missing": "Missing",
+          "ok": "OK",
+          "empty_or_missing": "Empty or missing",
           "unknown": "Unknown"
         }
       },
       "sewage_tank": {
         "name": "Station: dirty water tank",
         "state": {
-          "installed": "Installed",
-          "missing": "Missing",
+          "ok": "OK",
+          "full_or_missing": "Full or missing",
           "unknown": "Unknown"
         }
       }

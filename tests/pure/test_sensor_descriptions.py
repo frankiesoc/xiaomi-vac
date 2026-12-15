@@ -130,8 +130,8 @@ def _roidmi_v66_profile(monkeypatch):
     return profiles_mod.ROIDMI_V66
 
 
-def test_roidmi_v66_dock_tank_sensors_map_presence(monkeypatch):
-    """1 = tank seated, 0 = tank removed (confirmed on a roidmi.vacuum.v66)."""
+def test_roidmi_v66_dock_tank_sensors_map_state(monkeypatch):
+    """1 = tank fine, 0 = removed or (dirty tank) full, per a roidmi.vacuum.v66."""
     from types import SimpleNamespace
 
     sensor = load_sensor_module(monkeypatch)
@@ -141,13 +141,15 @@ def test_roidmi_v66_dock_tank_sensors_map_presence(monkeypatch):
     assert {"clear_tank", "sewage_tank", "station_work_raw"} <= set(by_key)
     clear = by_key["clear_tank"]
     sewage = by_key["sewage_tank"]
-    assert set(clear.options) == {"installed", "missing", "unknown"}
+    assert set(clear.options) == {"ok", "empty_or_missing", "unknown"}
+    assert set(sewage.options) == {"ok", "full_or_missing", "unknown"}
 
     def status(raw):
         return SimpleNamespace(clear_tank_raw=raw, sewage_tank_raw=raw)
 
-    assert clear.value_fn(status("1")) == "installed"
-    assert sewage.value_fn(status("0")) == "missing"
+    assert clear.value_fn(status("1")) == "ok"
+    assert clear.value_fn(status("0")) == "empty_or_missing"
+    assert sewage.value_fn(status("0")) == "full_or_missing"
     assert clear.value_fn(status("2")) == "unknown"
     assert clear.value_fn(status(None)) is None
     assert clear.attrs_fn(status("2")) == {"raw_value": "2"}
