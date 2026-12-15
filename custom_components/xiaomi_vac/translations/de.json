@@ -109,6 +109,15 @@
       },
       "sensor_life": {
         "name": "Sensorreinigung"
+      },
+      "clear_tank_raw": {
+        "name": "Station: Frischwassertank (Rohwert)"
+      },
+      "sewage_tank_raw": {
+        "name": "Station: Schmutzwassertank (Rohwert)"
+      },
+      "station_work_raw": {
+        "name": "Station: Arbeitsstatus (Rohwert)"
       }
     },
     "select": {

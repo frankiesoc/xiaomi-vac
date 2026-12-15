@@ -94,6 +94,9 @@ class VacuumStatus:
     back_clean_freq: int | None = None
     spin_dry_mode: int | None = None
     spin_dry_mode_raw: object = None
+    clear_tank_raw: str | None = None
+    sewage_tank_raw: str | None = None
+    station_work_raw: str | None = None
 
 
 class IjaiVacuumDevice:
@@ -213,6 +216,9 @@ class IjaiVacuumDevice:
             base.dust_collection_frequency if base is not None else None,
             base.back_clean_freq if base is not None else None,
             base.spin_dry_mode if base is not None else None,
+            base.clear_tank_raw if base is not None else None,
+            base.sewage_tank_raw if base is not None else None,
+            base.station_work_raw if base is not None else None,
         ) if p is not None]
         vals = self._batch_get(poll)
         _raw = vals.get(c.status)
@@ -271,6 +277,9 @@ class IjaiVacuumDevice:
             back_clean_freq=self._back_clean_minutes(
                 _as_int(vals.get(base.back_clean_freq)) if base else None
             ),
+            clear_tank_raw=_as_raw_str(vals.get(base.clear_tank_raw)) if base else None,
+            sewage_tank_raw=_as_raw_str(vals.get(base.sewage_tank_raw)) if base else None,
+            station_work_raw=_as_raw_str(vals.get(base.station_work_raw)) if base else None,
         )
 
     # --- control ---------------------------------------------------------
@@ -707,6 +716,16 @@ def _as_int(value) -> int | None:
 
 def _as_bool(value) -> bool | None:
     return value if isinstance(value, bool) else None
+
+
+def _as_raw_str(value) -> str | None:
+    """Render an undocumented property value for a raw diagnostic sensor."""
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return str(int(value))
+    text = str(value)
+    return text[:255]
 
 
 def _base_station_mode(value) -> int | None:

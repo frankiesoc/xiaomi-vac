@@ -266,6 +266,15 @@
       },
       "sensor_life": {
         "name": "Sensor cleaning"
+      },
+      "clear_tank_raw": {
+        "name": "Station: clean water tank (raw)"
+      },
+      "sewage_tank_raw": {
+        "name": "Station: dirty water tank (raw)"
+      },
+      "station_work_raw": {
+        "name": "Station: work status (raw)"
       }
     },
     "select": {

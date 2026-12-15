@@ -574,3 +574,22 @@ def test_roidmi_v66_spin_dry_mode_read_and_params(monkeypatch):
 
     action, params = device.spin_dry_mode_params("dry")
     assert (action.siid, action.aiid, params) == (17, 4, [1])
+
+
+def test_roidmi_v66_dock_tank_and_work_status_raw(monkeypatch):
+    device_mod = load_device_module(monkeypatch)
+    device = device_mod.IjaiVacuumDevice("host", "token", "roidmi.vacuum.v66")
+    FakeMiotDevice.property_values = {
+        (2, 1): 6,
+        (17, 2): 1,
+        (17, 3): 0,
+        (17, 4): '{"mode":2}',
+    }
+
+    status = device.status()
+    assert status.clear_tank_raw == "1"
+    assert status.sewage_tank_raw == "0"
+    assert status.station_work_raw == '{"mode":2}'
+    # The generic Dreame-style tank sensors stay unset for this profile.
+    assert status.water_tank_status is None
+    assert status.sewage_tank_status is None

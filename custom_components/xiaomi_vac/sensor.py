@@ -160,6 +160,21 @@ _ALL_SENSORS: tuple[XiaomiSensorDescription, ...] = (
         }.get(s.water_tank_status, "unknown"),
         supported_fn=lambda p: p.base_station is not None and p.base_station.water_tank_status is not None,
     ),
+    XiaomiSensorDescription(
+        key="clear_tank_raw", translation_key="clear_tank_raw", icon="mdi:water",
+        entity_category=EntityCategory.DIAGNOSTIC, value_fn=lambda s: s.clear_tank_raw,
+        supported_fn=lambda p: p.base_station is not None and p.base_station.clear_tank_raw is not None,
+    ),
+    XiaomiSensorDescription(
+        key="sewage_tank_raw", translation_key="sewage_tank_raw", icon="mdi:water-opacity",
+        entity_category=EntityCategory.DIAGNOSTIC, value_fn=lambda s: s.sewage_tank_raw,
+        supported_fn=lambda p: p.base_station is not None and p.base_station.sewage_tank_raw is not None,
+    ),
+    XiaomiSensorDescription(
+        key="station_work_raw", translation_key="station_work_raw", icon="mdi:home-import-outline",
+        entity_category=EntityCategory.DIAGNOSTIC, value_fn=lambda s: s.station_work_raw,
+        supported_fn=lambda p: p.base_station is not None and p.base_station.station_work_raw is not None,
+    ),
 )
 
 

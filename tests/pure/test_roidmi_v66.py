@@ -110,3 +110,14 @@ def test_roidmi_map_id_reads_the_json_trailer() -> None:
     assert map_parsers.roidmi_map_id(blob) == 1688842369
     assert map_parsers.roidmi_map_id(b"\x00\x7f{\"width\":2}") is None
     assert map_parsers.roidmi_map_id(b"no trailer") is None
+
+
+def test_v66_dock_tank_and_work_status_are_raw_props() -> None:
+    base = get_profile("roidmi.vacuum.v66").base_station
+
+    assert base.clear_tank_raw == Prop(17, 2)
+    assert base.sewage_tank_raw == Prop(17, 3)
+    assert base.station_work_raw == Prop(17, 4)
+    # Meaning unconfirmed, so the generic 0/1 tank sensors stay off.
+    assert base.water_tank_status is None
+    assert base.sewage_tank_status is None

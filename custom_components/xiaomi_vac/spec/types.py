@@ -183,6 +183,12 @@ class BaseStationCapability:
     spin_dry_mode: Prop | None = None
     set_spin_dry_mode: Action | None = None
     spin_dry_modes: dict[str, int] = field(default_factory=dict)
+    # Undocumented dock state values (roidmi basestation clear-tank-status,
+    # sewage-tank-status, work-status). Exposed as raw diagnostic values
+    # until their meaning is confirmed on hardware.
+    clear_tank_raw: Prop | None = None
+    sewage_tank_raw: Prop | None = None
+    station_work_raw: Prop | None = None
 
 
 @dataclass(frozen=True)

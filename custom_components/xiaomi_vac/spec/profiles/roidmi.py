@@ -262,5 +262,9 @@ ROIDMI_V66 = ModelProfile(
         spin_dry_mode=Prop(17, 11),
         set_spin_dry_mode=Action(17, 4, in_piid=11),
         spin_dry_modes={"standard": 0, "dry": 1},
+        # Dock tank/work state; meaning of the values not yet confirmed.
+        clear_tank_raw=Prop(17, 2),
+        sewage_tank_raw=Prop(17, 3),
+        station_work_raw=Prop(17, 4),
     ),
 )
